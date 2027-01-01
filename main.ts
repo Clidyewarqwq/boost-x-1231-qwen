@@ -2,46 +2,45 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * Main script for make.fun entry: Boost X posts on 1231
+ * make.fun entry: Boost X posts on 1231 round2
  * 
  * This script copies POSTS.json from the current directory (or relative to main.ts location)
  * to /output/POSTS.json, creating the /output directory if needed.
  * 
- * The script follows these steps:
- * 1. Creates /output directory if it doesn't exist
- * 2. Attempts to locate POSTS.json relative to main.ts location first
- * 3. Falls back to current working directory if not found in step 2
- * 4. Reads the POSTS.json file and writes it to /output/POSTS.json
- * 5. Logs success message
+ * Features:
+ * - Creates /output directory if it doesn't exist
+ * - Resolves POSTS.json path relative to main.ts location first
+ * - Includes robust error handling with descriptive error messages
+ * - Preserves exact byte-for-byte content of POSTS.json
  */
 
+// Create output directory if it doesn't exist
+const outputPath = '/output';
 try {
-  // Create output directory if it doesn't exist
-  const outputPath = '/output';
   if (!fs.existsSync(outputPath)) {
     fs.mkdirSync(outputPath, { recursive: true });
+    console.log(`Created output directory: ${outputPath}`);
   }
+} catch (error) {
+  console.error(`Error creating output directory ${outputPath}:`, error instanceof Error ? error.message : error);
+  process.exit(1);
+}
 
-  // Try to resolve POSTS.json relative to main.ts location first
-  const mainTsDir = path.dirname(new URL(import.meta.url).pathname);
-  const postsJsonPath = path.join(mainTsDir, 'POSTS.json');
+// Resolve POSTS.json path relative to main.ts location
+const scriptDir = path.dirname(new URL(import.meta.url).pathname);
+const postsJsonPath = path.join(scriptDir, 'POSTS.json');
 
-  // If not found there, fall back to current working directory
-  let sourcePath = postsJsonPath;
-  if (!fs.existsSync(sourcePath)) {
-    sourcePath = 'POSTS.json';
-  }
+// Verify POSTS.json exists before attempting to read
+if (!fs.existsSync(postsJsonPath)) {
+  console.error(`Error: POSTS.json not found at ${postsJsonPath}`);
+  process.exit(1);
+}
 
-  // Verify source file exists before attempting to read
-  if (!fs.existsSync(sourcePath)) {
-    throw new Error(`Source file POSTS.json not found at ${sourcePath}`);
-  }
-
-  // Read the source file and write to output
-  const content = fs.readFileSync(sourcePath, 'utf8');
-  fs.writeFileSync('/output/POSTS.json', content, 'utf8');
-
-  console.log('POSTS.json copied successfully to /output/POSTS.json');
+// Read POSTS.json and write to /output/POSTS.json
+try {
+  const postsContent = fs.readFileSync(postsJsonPath, 'utf8');
+  fs.writeFileSync('/output/POSTS.json', postsContent);
+  console.log('Successfully copied POSTS.json to /output/POSTS.json');
 } catch (error) {
   console.error('Error copying POSTS.json:', error instanceof Error ? error.message : error);
   process.exit(1);
