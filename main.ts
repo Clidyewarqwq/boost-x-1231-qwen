@@ -1,12 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
 /**
  * make.fun entry: Boost X posts on 1231 round2
- * 
+ *
  * This script copies POSTS.json from the current directory (or relative to main.ts location)
  * to /output/POSTS.json, creating the /output directory if needed.
- * 
+ *
  * Features:
  * - Creates /output directory if it doesn't exist
  * - Resolves POSTS.json path relative to main.ts location first
@@ -27,7 +29,7 @@ try {
 }
 
 // Resolve POSTS.json path relative to main.ts location
-const scriptDir = path.dirname(new URL(import.meta.url).pathname);
+const scriptDir = dirname(fileURLToPath(import.meta.url));
 const postsJsonPath = path.join(scriptDir, 'POSTS.json');
 
 // Verify POSTS.json exists before attempting to read
@@ -38,7 +40,7 @@ if (!fs.existsSync(postsJsonPath)) {
 
 // Read POSTS.json and write to /output/POSTS.json
 try {
-  const postsContent = fs.readFileSync(postsJsonPath, 'utf8');
+  const postsContent = fs.readFileSync(postsJsonPath);
   fs.writeFileSync('/output/POSTS.json', postsContent);
   console.log('Successfully copied POSTS.json to /output/POSTS.json');
 } catch (error) {
